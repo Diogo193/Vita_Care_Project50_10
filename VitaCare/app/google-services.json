@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "482568640194",
+    "project_id": "vitacare-8a560",
+    "storage_bucket": "vitacare-8a560.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:482568640194:android:7634b1f0af7835d22d4d5b",
+        "android_client_info": {
+          "package_name": "upca.example.vitacare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEfSzLG4Rh3ZI1NIYgRUnGtDBJBaLEnUo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
