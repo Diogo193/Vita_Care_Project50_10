@@ -1,24 +1,33 @@
 package pt.upca.vita_care_project5010
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import pt.upca.vita_care_project5010.data.repository.SettingsRepository
 import pt.upca.vita_care_project5010.data.repository.UserSettings
+import pt.upca.vita_care_project5010.notifications.Reminders
 import pt.upca.vita_care_project5010.ui.components.MyBottomBar
 import pt.upca.vita_care_project5010.ui.components.MyTopBar
 import pt.upca.vita_care_project5010.ui.navigation.AppNavHost
@@ -38,16 +47,51 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var settingsRepository: SettingsRepository
 
+    private var pendingRemindMedId = mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Reminders.createNotificationChannel(this)
         val prefs = getSharedPreferences("vitacare_settings", MODE_PRIVATE)
         val isOnboarded = prefs.getBoolean("isOnboarded", false)
         val startDestination = if (isOnboarded) Screen.Home.route else Screen.Welcome.route
+        pendingRemindMedId.value = intent?.getStringExtra("userMedId")?.takeIf { it.isNotBlank() && it != "0" }
 
         setContent {
             val navController = rememberNavController()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentRoute = navBackStackEntry?.destination?.route
+            val remindMedId by pendingRemindMedId
+
+            var hasAskedNotificationPermission by remember { mutableStateOf(false) }
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { _ -> }
+
+            LaunchedEffect(currentRoute) {
+                if (!hasAskedNotificationPermission &&
+                    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                    currentRoute != null &&
+                    currentRoute != Screen.Welcome.route
+                ) {
+                    hasAskedNotificationPermission = true
+                    val granted = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!granted) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
+
+            LaunchedEffect(remindMedId) {
+                val targetId = remindMedId
+                if (!targetId.isNullOrBlank()) {
+                    pendingRemindMedId.value = null
+                    navController.navigate(Screen.Remind.createRoute(targetId))
+                }
+            }
 
             var title by remember { mutableStateOf("Vita Care") }
             val isBaseScreen = when (currentRoute) {
@@ -117,6 +161,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingRemindMedId.value = intent.getStringExtra("userMedId")?.takeIf { it.isNotBlank() && it != "0" }
     }
 
     override fun onPause() {

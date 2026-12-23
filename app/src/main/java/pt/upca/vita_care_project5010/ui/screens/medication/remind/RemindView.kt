@@ -111,7 +111,7 @@ fun RemindViewContent(
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
             ) {
-                Text("Já tomei ✓", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Já tomei", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
 
             OutlinedButton(
@@ -120,7 +120,7 @@ fun RemindViewContent(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
             ) {
-                Text("Mais tarde (Adiar 10 min) ⏳", fontSize = 18.sp)
+                Text("Mais tarde (Adiar 10 min)", fontSize = 18.sp)
             }
         }
     }

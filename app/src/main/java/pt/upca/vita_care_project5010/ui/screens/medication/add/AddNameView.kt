@@ -106,7 +106,7 @@ fun AddNameViewContent(
                 shape = RoundedCornerShape(12.dp)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(text = "Medicamento Selecionado:", fontSize = 14.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    Text(text = "Medicamento Selecionado:", fontSize = 16.sp, color = MaterialTheme.colorScheme.onPrimaryContainer)
                     Text(text = uiState.name, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
             }
@@ -212,8 +212,8 @@ fun AddNameViewContent(
                         FilterChip(
                             selected = selected,
                             onClick = { onToggleDay(dayNum) },
-                            label = { Text(dayName, fontSize = 14.sp) },
-                            modifier = Modifier.heightIn(min = 44.dp)
+                            label = { Text(dayName, fontSize = 16.sp) },
+                            modifier = Modifier.heightIn(min = 48.dp)
                         )
                     }
                 }
@@ -226,7 +226,7 @@ fun AddNameViewContent(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
         ) {
-            Text("Guardar Medicamento ✓", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Guardar Medicamento", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

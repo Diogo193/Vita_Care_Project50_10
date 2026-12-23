@@ -66,7 +66,7 @@ fun MedViewRow(
                     )
                     Text(
                         text = "Dias: $daysLabel",
-                        fontSize = 14.sp,
+                        fontSize = 16.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -75,7 +75,11 @@ fun MedViewRow(
                     onClick = { onRemove(med.id) },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text("🗑️", fontSize = 20.sp)
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_delete),
+                        contentDescription = "Remover medicamento",
+                        tint = MaterialTheme.colorScheme.error
+                    )
                 }
             }
 
@@ -87,7 +91,7 @@ fun MedViewRow(
                 when (med.reminderStatus) {
                     "TAKEN" -> {
                         Text(
-                            text = "Toma Concluída ✓",
+                            text = "Toma Concluída",
                             fontSize = 16.sp,
                             color = Color(0xFF2E7D32),
                             fontWeight = FontWeight.Bold
@@ -95,7 +99,7 @@ fun MedViewRow(
                     }
                     "POSTPONED" -> {
                         Text(
-                            text = "Adiado (10 min) ⏳",
+                            text = "Adiado (10 min)",
                             fontSize = 16.sp,
                             color = Color(0xFFE65100),
                             fontWeight = FontWeight.Bold
@@ -104,7 +108,7 @@ fun MedViewRow(
                     else -> {
                         Text(
                             text = "Agendado",
-                            fontSize = 14.sp,
+                            fontSize = 16.sp,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -117,7 +121,7 @@ fun MedViewRow(
                         modifier = Modifier.heightIn(min = 48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                     ) {
-                        Text("Já tomei ✓", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Já tomei", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
