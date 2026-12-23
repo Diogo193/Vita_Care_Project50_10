@@ -16,7 +16,8 @@ data class UserSettings(
     val isAudioEnabled: Boolean = false,
     val isRemindersEnabled: Boolean = true,
     val isOnboarded: Boolean = false,
-    val userName: String = "Maria Silva"
+    val userName: String = "Maria Silva",
+    val medicationDbVersion: Int = 0
 )
 
 @Singleton
@@ -31,7 +32,8 @@ class SettingsRepository @Inject constructor(
             isAudioEnabled = prefs.getBoolean("isAudioEnabled", false),
             isRemindersEnabled = prefs.getBoolean("isRemindersEnabled", true),
             isOnboarded = prefs.getBoolean("isOnboarded", false),
-            userName = prefs.getString("userName", "Maria Silva") ?: "Maria Silva"
+            userName = prefs.getString("userName", "Maria Silva") ?: "Maria Silva",
+            medicationDbVersion = prefs.getInt("medication_db_version", 0)
         )
     )
     val settings: Flow<UserSettings> = _settings.asStateFlow()
@@ -59,5 +61,12 @@ class SettingsRepository @Inject constructor(
     suspend fun updateUserName(name: String) = withContext(Dispatchers.IO) {
         prefs.edit { putString("userName", name) }
         _settings.value = _settings.value.copy(userName = name)
+    }
+
+    fun getMedicationDbVersion(): Int = prefs.getInt("medication_db_version", 0)
+
+    suspend fun updateMedicationDbVersion(version: Int) = withContext(Dispatchers.IO) {
+        prefs.edit { putInt("medication_db_version", version) }
+        _settings.value = _settings.value.copy(medicationDbVersion = version)
     }
 }

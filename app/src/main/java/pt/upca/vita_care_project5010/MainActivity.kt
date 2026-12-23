@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -16,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
+import pt.upca.vita_care_project5010.data.repository.SettingsRepository
+import pt.upca.vita_care_project5010.data.repository.UserSettings
 import pt.upca.vita_care_project5010.ui.components.MyBottomBar
 import pt.upca.vita_care_project5010.ui.components.MyTopBar
 import pt.upca.vita_care_project5010.ui.navigation.AppNavHost
@@ -31,6 +34,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var speaker: Speaker
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,7 +75,8 @@ class MainActivity : ComponentActivity() {
                 else -> "Vita Care"
             }
 
-            Vita_Care_Project5010Theme {
+            val settings by settingsRepository.settings.collectAsState(initial = UserSettings())
+            Vita_Care_Project5010Theme(fontScale = settings.fontScale) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
@@ -103,7 +110,7 @@ class MainActivity : ComponentActivity() {
                     ) { innerPadding ->
                         AppNavHost(
                             navController = navController,
-                            modifier = padding(innerPadding),
+                            modifier = Modifier.padding(innerPadding),
                             startDestination = startDestination
                         )
                     }

@@ -4,16 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -23,6 +27,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import pt.upca.vita_care_project5010.R
 import pt.upca.vita_care_project5010.ui.navigation.Screen
 
 @Composable
@@ -77,7 +83,7 @@ fun HomeViewContent(
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "👋 Olá, ${uiState.userName}",
+                    text = "Olá, ${uiState.userName}",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -98,12 +104,21 @@ fun HomeViewContent(
             shape = RoundedCornerShape(16.dp)
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "⏰ Próxima Toma",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_schedule),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Próxima Toma",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
                 if (uiState.nextMed != null) {
                     Text(
                         text = "${uiState.nextMed.name} - ${uiState.nextMed.time}",
@@ -142,13 +157,13 @@ fun HomeViewContent(
         ) {
             HomeTile(
                 title = "A Minha Medicação",
-                icon = "💊",
+                iconRes = R.drawable.ic_med,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Meds.route) }
             )
             HomeTile(
                 title = "Perguntas",
-                icon = "❓",
+                iconRes = R.drawable.ic_question,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Questions.route) }
             )
@@ -160,13 +175,13 @@ fun HomeViewContent(
         ) {
             HomeTile(
                 title = "A Minha Unidade",
-                icon = "🏥",
+                iconRes = R.drawable.ic_unit,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Unit.route) }
             )
             HomeTile(
                 title = "Contactos",
-                icon = "📞",
+                iconRes = R.drawable.ic_help,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Contacts.route) }
             )
@@ -178,13 +193,13 @@ fun HomeViewContent(
         ) {
             HomeTile(
                 title = "Erros de Medicação",
-                icon = "⚠️",
+                iconRes = R.drawable.ic_warning,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.MedErrors.route) }
             )
             HomeTile(
                 title = "Como Comunicar",
-                icon = "🗣️",
+                iconRes = R.drawable.ic_chat,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Communication.route) }
             )
@@ -196,13 +211,13 @@ fun HomeViewContent(
         ) {
             HomeTile(
                 title = "Identificação",
-                icon = "🪪",
+                iconRes = R.drawable.ic_badge,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Identity.route) }
             )
             HomeTile(
                 title = "Definições",
-                icon = "⚙️",
+                iconRes = R.drawable.ic_settings,
                 modifier = Modifier.weight(1f),
                 onClick = { navController.navigate(Screen.Settings.route) }
             )
@@ -213,7 +228,7 @@ fun HomeViewContent(
 @Composable
 fun HomeTile(
     title: String,
-    icon: String,
+    iconRes: Int,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {
@@ -229,12 +244,17 @@ fun HomeTile(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = icon, fontSize = 28.sp)
+            Icon(
+                painter = painterResource(id = iconRes),
+                contentDescription = title,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(30.dp)
+            )
             Text(
                 text = title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 4.dp)
+                modifier = Modifier.padding(top = 6.dp)
             )
         }
     }

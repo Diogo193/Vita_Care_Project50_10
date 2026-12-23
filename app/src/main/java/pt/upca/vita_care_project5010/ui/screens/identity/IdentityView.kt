@@ -63,7 +63,7 @@ fun IdentityViewContent(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "🪪 Os Seus Dados Clínicos",
+                    text = "Os Seus Dados Clínicos",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -86,7 +86,7 @@ fun IdentityViewContent(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "🛡️ Confirmação Correta da Identidade",
+                    text = "Confirmação Correta da Identidade",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
@@ -123,7 +123,7 @@ fun IdentityViewContent(
                     )
                 }
                 Text(
-                    text = "⚠️ Se notar qualquer divergência no seu nome ou pulseira, comunique imediatamente ao enfermeiro ou médico!",
+                    text = "Atenção: se notar qualquer divergência no seu nome ou pulseira, comunique imediatamente ao enfermeiro ou médico!",
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,

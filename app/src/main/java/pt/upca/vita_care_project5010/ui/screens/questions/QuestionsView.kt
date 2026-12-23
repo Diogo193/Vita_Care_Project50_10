@@ -97,7 +97,7 @@ fun QuestionsViewContent(
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(
-                    text = "📋 Na sua próxima consulta médica:",
+                    text = "Na sua próxima consulta médica:",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer

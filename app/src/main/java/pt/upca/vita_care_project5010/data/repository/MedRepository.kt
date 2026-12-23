@@ -1,7 +1,6 @@
 package pt.upca.vita_care_project5010.data.repository
 
 import android.content.Context
-import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +22,7 @@ import javax.inject.Inject
 class MedRepository @Inject constructor(
     private val medicationDao: MedicationDao,
     private val userMedDao: UserMedDao,
+    private val settingsRepository: SettingsRepository,
     @ApplicationContext private val context: Context
 ) {
     fun fetchUserMeds(): Flow<ResultWrapper<List<UserMed>>> = flow {
@@ -119,8 +119,7 @@ class MedRepository @Inject constructor(
     suspend fun seedIfNeeded() = withContext(Dispatchers.IO) {
         try {
             val jsonString = context.assets.open("medications.json").bufferedReader().use { it.readText() }
-            val prefs = context.getSharedPreferences("vitacare_settings", Context.MODE_PRIVATE)
-            val savedVersion = prefs.getInt("medication_db_version", 0)
+            val savedVersion = settingsRepository.getMedicationDbVersion()
 
             var fileVersion = 1
             lateinit var jsonArray: JSONArray
@@ -140,7 +139,7 @@ class MedRepository @Inject constructor(
                     medications.add(Medication.fromJson(jsonObject))
                 }
                 medicationDao.insertAll(medications)
-                prefs.edit { putInt("medication_db_version", fileVersion) }
+                settingsRepository.updateMedicationDbVersion(fileVersion)
             }
         } catch (e: Exception) {
             e.printStackTrace()

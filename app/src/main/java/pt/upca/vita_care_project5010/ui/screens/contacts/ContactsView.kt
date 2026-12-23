@@ -3,10 +3,14 @@ package pt.upca.vita_care_project5010.ui.screens.contacts
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -14,6 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -30,6 +36,7 @@ import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import pt.upca.vita_care_project5010.R
 
 @Composable
 fun ContactsView(
@@ -72,7 +79,7 @@ fun ContactsViewContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "🚨 Emergência (112)",
+                    text = "Emergência (112)",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFC62828)
@@ -92,7 +99,13 @@ fun ContactsViewContent(
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
                 ) {
-                    Text("🚨 Ligar 112", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_help),
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ligar 112", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -108,7 +121,7 @@ fun ContactsViewContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "👩‍⚕️ SNS 24 (808 24 24 24)",
+                    text = "SNS 24 (808 24 24 24)",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -128,7 +141,13 @@ fun ContactsViewContent(
                         .fillMaxWidth()
                         .heightIn(min = 52.dp)
                 ) {
-                    Text("📞 Ligar SNS 24", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_help),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ligar SNS 24", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -144,7 +163,7 @@ fun ContactsViewContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "🏢 Gabinete do Cidadão",
+                    text = "Gabinete do Cidadão",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -164,7 +183,13 @@ fun ContactsViewContent(
                         .fillMaxWidth()
                         .heightIn(min = 52.dp)
                 ) {
-                    Text("🏢 Ligar Gabinete do Cidadão", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_unit),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ligar Gabinete do Cidadão", fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

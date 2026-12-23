@@ -1,32 +1,36 @@
 package pt.upca.vita_care_project5010.ui.components
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import pt.upca.vita_care_project5010.R
 import pt.upca.vita_care_project5010.ui.navigation.Screen
 
 data class BottomNavItem(
     val title: String,
-    val iconText: String,
+    val iconRes: Int,
     val route: String
 )
 
 @Composable
 fun MyBottomBar(navController: NavController) {
     val items = listOf(
-        BottomNavItem("Início", "🏠", Screen.Home.route),
-        BottomNavItem("Remédio", "💊", Screen.Meds.route),
-        BottomNavItem("Pergunta", "❓", Screen.Questions.route),
-        BottomNavItem("Unidade", "🏥", Screen.Unit.route),
-        BottomNavItem("Ajuda", "🚨", Screen.Contacts.route)
+        BottomNavItem("Início", R.drawable.ic_home, Screen.Home.route),
+        BottomNavItem("Remédio", R.drawable.ic_med, Screen.Meds.route),
+        BottomNavItem("Pergunta", R.drawable.ic_question, Screen.Questions.route),
+        BottomNavItem("Unidade", R.drawable.ic_unit, Screen.Unit.route),
+        BottomNavItem("Ajuda", R.drawable.ic_help, Screen.Contacts.route)
     )
 
     val navBackStackEntry = navController.currentBackStackEntryAsState()
@@ -46,7 +50,13 @@ fun MyBottomBar(navController: NavController) {
                         }
                     }
                 },
-                icon = { Text(item.iconText, fontSize = 22.sp) },
+                icon = {
+                    Icon(
+                        painter = painterResource(id = item.iconRes),
+                        contentDescription = item.title,
+                        modifier = Modifier.size(24.dp)
+                    )
+                },
                 label = { Text(item.title, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) }
             )
         }

@@ -30,11 +30,13 @@ private val LightColorScheme = lightColorScheme(
 fun Vita_Care_Project5010Theme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    fontScale: Float? = null,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val prefs = context.getSharedPreferences("vitacare_settings", Context.MODE_PRIVATE)
-    val fontScale = prefs.getFloat("fontScale", 1.0f)
+    val resolvedFontScale = fontScale ?: context
+        .getSharedPreferences("vitacare_settings", Context.MODE_PRIVATE)
+        .getFloat("fontScale", 1.0f)
 
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
@@ -47,7 +49,7 @@ fun Vita_Care_Project5010Theme(
     val currentDensity = LocalDensity.current
     val customDensity = Density(
         density = currentDensity.density,
-        fontScale = currentDensity.fontScale * fontScale
+        fontScale = currentDensity.fontScale * resolvedFontScale
     )
 
     CompositionLocalProvider(LocalDensity provides customDensity) {
