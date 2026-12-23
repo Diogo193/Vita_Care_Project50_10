@@ -69,7 +69,29 @@ fun HomeViewContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Próxima Toma
+        // Saudação ao utente
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "👋 Olá, ${uiState.userName}",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    text = "Bem-vindo ao Vita Care. Acompanhe a sua medicação com segurança.",
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+        }
+
+        // Próxima Toma (RF01)
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
@@ -87,16 +109,20 @@ fun HomeViewContent(
                         text = "${uiState.nextMed.name} - ${uiState.nextMed.time}",
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                     Text(
-                        text = "Quantidade: ${uiState.nextMed.dose}",
-                        fontSize = 16.sp
+                        text = "Dose: ${uiState.nextMed.dose}",
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(top = 2.dp)
                     )
                 } else {
                     Text(
                         text = "Sem tomas agendadas para as próximas horas.",
                         fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(top = 4.dp)
                     )
                 }

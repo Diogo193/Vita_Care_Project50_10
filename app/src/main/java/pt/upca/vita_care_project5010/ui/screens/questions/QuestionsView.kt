@@ -10,8 +10,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,7 +48,8 @@ fun QuestionsView(
         uiState = uiState,
         onToggleSelect = { viewModel.toggleSelect(it) },
         onAddQuestion = { viewModel.addQuestion(it) },
-        onRemoveQuestion = { viewModel.removeQuestion(it) }
+        onRemoveQuestion = { viewModel.removeQuestion(it) },
+        onFilterToggle = { viewModel.setShowOnlySelected(it) }
     )
     LaunchedEffect(Unit) {
         viewModel.fetchQuestions()
@@ -56,7 +62,8 @@ fun QuestionsViewContent(
     uiState: QuestionsViewState = QuestionsViewState(),
     onToggleSelect: (Long) -> Unit = {},
     onAddQuestion: (String) -> Unit = {},
-    onRemoveQuestion: (Long) -> Unit = {}
+    onRemoveQuestion: (Long) -> Unit = {},
+    onFilterToggle: (Boolean) -> Unit = {}
 ) {
     var newQuestionText by remember { mutableStateOf("") }
 
@@ -66,6 +73,9 @@ fun QuestionsViewContent(
         }
         return
     }
+
+    val selectedQuestions = uiState.questions.filter { it.selected }
+    val displayedQuestions = if (uiState.showOnlySelected) selectedQuestions else uiState.questions
 
     Column(
         modifier = modifier
@@ -78,11 +88,64 @@ fun QuestionsViewContent(
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold
         )
-        Text(
-            text = "Selecione as perguntas que quer colocar na sua próxima consulta:",
-            fontSize = 16.sp
-        )
 
+        // Resumo de Seleção (RF03)
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+            shape = RoundedCornerShape(12.dp)
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Text(
+                    text = "📋 Na sua próxima consulta médica:",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Text(
+                    text = "Tem ${selectedQuestions.size} pergunta(s) selecionada(s) de um total de ${uiState.questions.size}.",
+                    fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
+
+        // Filtro de Visualização
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (!uiState.showOnlySelected) {
+                Button(
+                    onClick = { onFilterToggle(false) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    Text("Todas (${uiState.questions.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+                OutlinedButton(
+                    onClick = { onFilterToggle(true) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    Text("Selecionadas (${selectedQuestions.size})", fontSize = 15.sp)
+                }
+            } else {
+                OutlinedButton(
+                    onClick = { onFilterToggle(false) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    Text("Todas (${uiState.questions.size})", fontSize = 15.sp)
+                }
+                Button(
+                    onClick = { onFilterToggle(true) },
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) {
+                    Text("Selecionadas (${selectedQuestions.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+
+        // Adicionar Nova Pergunta Personalizada
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -91,7 +154,8 @@ fun QuestionsViewContent(
             OutlinedTextField(
                 value = newQuestionText,
                 onValueChange = { newQuestionText = it },
-                label = { Text("Nova Pergunta") },
+                label = { Text("Escrever nova pergunta...") },
+                singleLine = false,
                 modifier = Modifier.weight(1f)
             )
             Button(
@@ -103,25 +167,29 @@ fun QuestionsViewContent(
                 },
                 modifier = Modifier.heightIn(min = 56.dp)
             ) {
-                Text("Adicionar", fontSize = 16.sp)
+                Text("Adicionar", fontSize = 16.sp, fontWeight = FontWeight.Bold)
             }
         }
 
-        if (uiState.questions.isEmpty()) {
+        // Lista de Perguntas
+        if (displayedQuestions.isEmpty()) {
             Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Sem perguntas registadas.", fontSize = 18.sp)
+                Text(
+                    text = if (uiState.showOnlySelected) "Nenhuma pergunta selecionada." else "Sem perguntas registadas.",
+                    fontSize = 18.sp
+                )
             }
         } else {
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                itemsIndexed(uiState.questions) { _, question ->
+                itemsIndexed(displayedQuestions) { _, question ->
                     QuestionViewRow(
                         question = question,
                         onToggleSelect = onToggleSelect,

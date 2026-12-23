@@ -21,11 +21,17 @@ import pt.upca.vita_care_project5010.ui.components.MyTopBar
 import pt.upca.vita_care_project5010.ui.navigation.AppNavHost
 import pt.upca.vita_care_project5010.ui.navigation.Screen
 import pt.upca.vita_care_project5010.ui.theme.Vita_Care_Project5010Theme
+import pt.upca.vita_care_project5010.utils.Speaker
+import javax.inject.Inject
 
 const val TAG = "VitaCare"
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var speaker: Speaker
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
@@ -70,9 +76,18 @@ class MainActivity : ComponentActivity() {
                                 MyTopBar(
                                     title = title,
                                     canNavigateBack = !isBaseScreen,
-                                    onBackClick = { navController.popBackStack() },
-                                    onSpeakClick = { /* Leitura em voz alta via Speaker */ },
-                                    onSettingsClick = { navController.navigate(Screen.Settings.route) }
+                                    onBackClick = {
+                                        speaker.stop()
+                                        navController.popBackStack()
+                                    },
+                                    onSpeakClick = {
+                                        val speechText = getScreenSpeechText(currentRoute, title)
+                                        speaker.speak(speechText)
+                                    },
+                                    onSettingsClick = {
+                                        speaker.stop()
+                                        navController.navigate(Screen.Settings.route)
+                                    }
                                 )
                             }
                         },
@@ -84,11 +99,51 @@ class MainActivity : ComponentActivity() {
                     ) { innerPadding ->
                         AppNavHost(
                             navController = navController,
-                            modifier = Modifier.padding(innerPadding)
+                            modifier = padding(innerPadding)
                         )
                     }
                 }
             }
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (::speaker.isInitialized) {
+            speaker.stop()
+        }
+    }
+
+    private fun getScreenSpeechText(route: String?, currentTitle: String): String {
+        return when (route) {
+            Screen.Home.route ->
+                "Ecrã inicial do Vita Care. Acompanhe a sua próxima toma de medicação e aceda rapidamente às suas perguntas, contactos de emergência e unidade de saúde."
+
+            Screen.Identity.route ->
+                "Identificação inequívoca do utente. Apresenta o seu nome completo, data de nascimento, pulseira de identificação e número de registo de saúde. Confirme sempre a sua identidade com a equipa de saúde."
+
+            Screen.Questions.route ->
+                "Perguntas para o profissional de saúde. Guarde e selecione as perguntas mais importantes para colocar na sua próxima consulta médica."
+
+            Screen.Unit.route ->
+                "A minha unidade de saúde. ULSBE - Unidade Local de Saúde do Baixo Alentejo. Apresenta a morada, telefone de contacto, horário e serviços disponíveis."
+
+            Screen.Contacts.route ->
+                "Contactos importantes e ajuda. Acesso rápido e direto ao 112 de emergência nacional, SNS 24 e Gabinete do Cidadão."
+
+            Screen.Communication.route ->
+                "Comunicação com profissionais de saúde. Orientações sobre como fazer perguntas, indicar que não compreendeu uma explicação e comunicar alergias."
+
+            Screen.MedErrors.route ->
+                "Erros de medicação. Informação educativa sobre prevenção de doses duplicadas, troca de embalagens e dúvidas na toma."
+
+            Screen.Meds.route ->
+                "A minha medicação. Apresenta a lista dos seus medicamentos programados."
+
+            Screen.Settings.route ->
+                "Definições da aplicação Vita Care."
+
+            else -> currentTitle
         }
     }
 }

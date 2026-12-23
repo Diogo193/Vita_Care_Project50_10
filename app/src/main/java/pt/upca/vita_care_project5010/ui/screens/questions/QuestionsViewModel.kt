@@ -23,6 +23,7 @@ data class QuestionItem(
 
 data class QuestionsViewState(
     val questions: List<QuestionItem> = emptyList(),
+    val showOnlySelected: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -39,6 +40,7 @@ class QuestionsViewModel @Inject constructor(
         viewModelScope.launch {
             questionRepository.seedInitialQuestionsIfNeeded()
         }
+        fetchQuestions()
     }
 
     fun fetchQuestions() {
@@ -79,8 +81,9 @@ class QuestionsViewModel @Inject constructor(
     }
 
     fun addQuestion(text: String) {
+        if (text.isBlank()) return
         viewModelScope.launch {
-            questionRepository.addQuestion(text)
+            questionRepository.addQuestion(text.trim())
         }
     }
 
@@ -88,5 +91,9 @@ class QuestionsViewModel @Inject constructor(
         viewModelScope.launch {
             questionRepository.removeQuestion(id)
         }
+    }
+
+    fun setShowOnlySelected(onlySelected: Boolean) {
+        _uiState.value = _uiState.value.copy(showOnlySelected = onlySelected)
     }
 }
