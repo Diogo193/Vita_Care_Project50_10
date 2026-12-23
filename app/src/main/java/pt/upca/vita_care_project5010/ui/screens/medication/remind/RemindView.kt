@@ -39,24 +39,24 @@ fun RemindView(
     viewModel: RemindViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(userMedId) {
-        viewModel.loadRemindData(userMedId)
-    }
-    RemindViewContent(
-        modifier = modifier,
-        uiState = uiState,
-        onTakenClick = {
-            viewModel.markTaken()
-            navController.navigate(Screen.Home.route) {
-                popUpTo(Screen.Home.route) { inclusive = true }
-            }
-        },
-        onSnoozeClick = {
-            viewModel.snooze()
+
+    LaunchedEffect(uiState.isHandled) {
+        if (uiState.isHandled) {
             navController.navigate(Screen.Home.route) {
                 popUpTo(Screen.Home.route) { inclusive = true }
             }
         }
+    }
+
+    LaunchedEffect(userMedId) {
+        viewModel.loadRemindData(userMedId)
+    }
+
+    RemindViewContent(
+        modifier = modifier,
+        uiState = uiState,
+        onTakenClick = { viewModel.markTaken() },
+        onSnoozeClick = { viewModel.snooze() }
     )
 }
 

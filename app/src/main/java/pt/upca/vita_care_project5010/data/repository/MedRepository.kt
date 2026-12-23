@@ -16,6 +16,7 @@ import pt.upca.vita_care_project5010.data.model.MedicationDao
 import pt.upca.vita_care_project5010.data.model.ReminderStatus
 import pt.upca.vita_care_project5010.data.model.UserMed
 import pt.upca.vita_care_project5010.data.model.UserMedDao
+import java.util.Calendar
 import javax.inject.Inject
 
 class MedRepository @Inject constructor(
@@ -26,13 +27,29 @@ class MedRepository @Inject constructor(
     fun fetchUserMeds(): Flow<ResultWrapper<List<UserMed>>> = flow {
         try {
             emit(ResultWrapper.Loading())
-            userMedDao.getAll().collect { emit(ResultWrapper.Success(it)) }
+            userMedDao.getAll().collect { meds ->
+                checkAndResetTakenStatus(meds)
+                emit(ResultWrapper.Success(meds))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             emit(ResultWrapper.Error(e.localizedMessage ?: "Erro ao carregar medicamentos do utente"))
         }
     }.flowOn(Dispatchers.IO)
+
+    private suspend fun checkAndResetTakenStatus(meds: List<UserMed>) {
+        val todayCal = Calendar.getInstance()
+        for (med in meds) {
+            if (med.reminderStatus == ReminderStatus.TAKEN && med.lastTakenAt != null) {
+                val takenCal = Calendar.getInstance().apply { timeInMillis = med.lastTakenAt }
+                if (todayCal.get(Calendar.DAY_OF_YEAR) != takenCal.get(Calendar.DAY_OF_YEAR) ||
+                    todayCal.get(Calendar.YEAR) != takenCal.get(Calendar.YEAR)) {
+                    userMedDao.update(med.copy(reminderStatus = ReminderStatus.SCHEDULED))
+                }
+            }
+        }
+    }
 
     fun searchMedications(query: String): Flow<ResultWrapper<List<Medication>>> = flow {
         try {

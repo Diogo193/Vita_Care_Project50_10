@@ -34,6 +34,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("vitacare_settings", MODE_PRIVATE)
+        val isOnboarded = prefs.getBoolean("isOnboarded", false)
+        val startDestination = if (isOnboarded) Screen.Home.route else Screen.Welcome.route
+
         setContent {
             val navController = rememberNavController()
             val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -99,7 +103,8 @@ class MainActivity : ComponentActivity() {
                     ) { innerPadding ->
                         AppNavHost(
                             navController = navController,
-                            modifier = padding(innerPadding)
+                            modifier = padding(innerPadding),
+                            startDestination = startDestination
                         )
                     }
                 }
@@ -126,7 +131,7 @@ class MainActivity : ComponentActivity() {
                 "Perguntas para o profissional de saúde. Guarde e selecione as perguntas mais importantes para colocar na sua próxima consulta médica."
 
             Screen.Unit.route ->
-                "A minha unidade de saúde. ULSBE - Unidade Local de Saúde do Baixo Alentejo. Apresenta a morada, telefone de contacto, horário e serviços disponíveis."
+                "A minha unidade de saúde. ULSBE - Unidade Local de Saúde de Barcelos e Esposende. Apresenta a morada, telefone de contacto, horário e serviços disponíveis."
 
             Screen.Contacts.route ->
                 "Contactos importantes e ajuda. Acesso rápido e direto ao 112 de emergência nacional, SNS 24 e Gabinete do Cidadão."

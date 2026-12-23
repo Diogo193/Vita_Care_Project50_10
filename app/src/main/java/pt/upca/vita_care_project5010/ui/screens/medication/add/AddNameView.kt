@@ -2,7 +2,6 @@ package pt.upca.vita_care_project5010.ui.screens.medication.add
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -29,8 +29,6 @@ import androidx.navigation.compose.rememberNavController
 import pt.upca.vita_care_project5010.formatTime
 import pt.upca.vita_care_project5010.ui.navigation.Screen
 
-import androidx.compose.runtime.LaunchedEffect
-
 @Composable
 fun AddNameView(
     modifier: Modifier = Modifier,
@@ -39,18 +37,9 @@ fun AddNameView(
     viewModel: AddNameViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(medicationId) {
-        if (medicationId.isNotBlank()) {
-            viewModel.initMedication(medicationId, "")
-        }
-    }
-    AddNameViewContent(
-        modifier = modifier,
-        uiState = uiState,
-        onDoseChange = { viewModel.updateDose(it) },
-        onTimeChange = { h, m -> viewModel.updateTime(h, m) },
-        onSave = {
-            viewModel.saveUserMed()
+
+    LaunchedEffect(uiState.isSaved) {
+        if (uiState.isSaved) {
             if (uiState.duplicateIngredientFound != null) {
                 navController.navigate(
                     Screen.Alert.createRoute(uiState.name, uiState.duplicateIngredientFound!!)
@@ -60,6 +49,22 @@ fun AddNameView(
                     popUpTo(Screen.Meds.route) { inclusive = true }
                 }
             }
+        }
+    }
+
+    LaunchedEffect(medicationId) {
+        if (medicationId.isNotBlank()) {
+            viewModel.initMedication(medicationId, "")
+        }
+    }
+
+    AddNameViewContent(
+        modifier = modifier,
+        uiState = uiState,
+        onDoseChange = { viewModel.updateDose(it) },
+        onTimeChange = { h, m -> viewModel.updateTime(h, m) },
+        onSave = {
+            viewModel.saveUserMed()
         }
     )
 }
