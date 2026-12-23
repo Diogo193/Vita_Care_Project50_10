@@ -1,6 +1,7 @@
 package pt.upca.vita_care_project5010.data.repository
 
 import android.content.Context
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -116,19 +117,33 @@ class MedRepository @Inject constructor(
     }
 
     suspend fun seedIfNeeded() = withContext(Dispatchers.IO) {
-        if (medicationDao.getCount() == 0) {
+        try {
+            val jsonString = context.assets.open("medications.json").bufferedReader().use { it.readText() }
+            val prefs = context.getSharedPreferences("vitacare_settings", Context.MODE_PRIVATE)
+            val savedVersion = prefs.getInt("medication_db_version", 0)
+
+            var fileVersion = 1
+            lateinit var jsonArray: JSONArray
+
             try {
-                val jsonString = context.assets.open("medications.json").bufferedReader().use { it.readText() }
-                val jsonArray = JSONArray(jsonString)
+                val jsonObject = JSONObject(jsonString)
+                fileVersion = jsonObject.optInt("version", 1)
+                jsonArray = jsonObject.getJSONArray("medications")
+            } catch (ex: Exception) {
+                jsonArray = JSONArray(jsonString)
+            }
+
+            if (medicationDao.getCount() == 0 || fileVersion > savedVersion) {
                 val medications = mutableListOf<Medication>()
                 for (i in 0 until jsonArray.length()) {
                     val jsonObject = jsonArray.getJSONObject(i)
                     medications.add(Medication.fromJson(jsonObject))
                 }
                 medicationDao.insertAll(medications)
-            } catch (e: Exception) {
-                e.printStackTrace()
+                prefs.edit { putInt("medication_db_version", fileVersion) }
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }
