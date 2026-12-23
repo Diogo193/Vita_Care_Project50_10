@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +73,14 @@ fun MedsViewContent(
                 .heightIn(min = 56.dp)
         ) {
             Text("➕ Adicionar Medicamento", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+
+        if (uiState.error != null) {
+            Text(
+                text = uiState.error,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 16.sp
+            )
         }
 
         if (uiState.meds.isEmpty()) {

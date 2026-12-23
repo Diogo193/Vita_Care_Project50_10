@@ -76,6 +76,14 @@ fun HomeViewContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Saudação ao utente
+        if (uiState.error != null) {
+            Text(
+                text = uiState.error,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 16.sp
+            )
+        }
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),

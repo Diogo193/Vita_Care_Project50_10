@@ -57,7 +57,7 @@ fun MyBottomBar(navController: NavController) {
                         modifier = Modifier.size(24.dp)
                     )
                 },
-                label = { Text(item.title, fontSize = 14.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) }
+                label = { Text(item.title, fontSize = 16.sp, maxLines = 1, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal) }
             )
         }
     }

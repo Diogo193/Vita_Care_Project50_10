@@ -89,6 +89,14 @@ fun QuestionsViewContent(
             fontWeight = FontWeight.Bold
         )
 
+        if (uiState.error != null) {
+            Text(
+                text = uiState.error,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 16.sp
+            )
+        }
+
         // Resumo de Seleção (RF03)
         Card(
             modifier = Modifier.fillMaxWidth(),
@@ -104,7 +112,7 @@ fun QuestionsViewContent(
                 )
                 Text(
                     text = "Tem ${selectedQuestions.size} pergunta(s) selecionada(s) de um total de ${uiState.questions.size}.",
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -121,26 +129,26 @@ fun QuestionsViewContent(
                     onClick = { onFilterToggle(false) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text("Todas (${uiState.questions.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("Todas (${uiState.questions.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
                 OutlinedButton(
                     onClick = { onFilterToggle(true) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text("Selecionadas (${selectedQuestions.size})", fontSize = 15.sp)
+                    Text("Selecionadas (${selectedQuestions.size})", fontSize = 16.sp)
                 }
             } else {
                 OutlinedButton(
                     onClick = { onFilterToggle(false) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text("Todas (${uiState.questions.size})", fontSize = 15.sp)
+                    Text("Todas (${uiState.questions.size})", fontSize = 16.sp)
                 }
                 Button(
                     onClick = { onFilterToggle(true) },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) {
-                    Text("Selecionadas (${selectedQuestions.size})", fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("Selecionadas (${selectedQuestions.size})", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

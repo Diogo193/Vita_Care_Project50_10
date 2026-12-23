@@ -3,6 +3,7 @@ package pt.upca.vita_care_project5010.ui.screens.medication
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -40,8 +41,11 @@ class MedsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MedsViewState())
     val uiState: StateFlow<MedsViewState> = _uiState.asStateFlow()
 
+    private var fetchJob: Job? = null
+
     fun fetchMeds() {
-        medRepository.fetchUserMeds().onEach { result ->
+        fetchJob?.cancel()
+        fetchJob = medRepository.fetchUserMeds().onEach { result ->
             when (result) {
                 is ResultWrapper.Loading -> {
                     _uiState.value = _uiState.value.copy(isLoading = true, error = null)

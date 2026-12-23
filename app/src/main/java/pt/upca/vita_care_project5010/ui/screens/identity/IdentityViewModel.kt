@@ -12,10 +12,10 @@ import pt.upca.vita_care_project5010.data.repository.SettingsRepository
 import javax.inject.Inject
 
 data class IdentityViewState(
-    val userName: String = "Maria Silva",
-    val birthDate: String = "12/05/1948 [a confirmar com a ULSBE]",
-    val braceletId: String = "Pulseira Vermelha - Registo BR-98472 [a confirmar com a ULSBE]",
-    val snsNumber: String = "234 567 890 [a confirmar com a ULSBE]",
+    val userName: String = "Nome do utente",
+    val birthDate: String = "Confirmar no documento de identificação",
+    val braceletId: String = "Confirmar a pulseira colocada na unidade de saúde",
+    val snsNumber: String = "Consultar no Cartão de Cidadão / cartão do SNS",
     val isLoading: Boolean = false
 )
 

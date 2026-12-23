@@ -3,6 +3,7 @@ package pt.upca.vita_care_project5010.ui.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +44,9 @@ class HomeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(HomeViewState())
     val uiState: StateFlow<HomeViewState> = _uiState.asStateFlow()
 
+    private var fetchSettingsJob: Job? = null
+    private var fetchMedsJob: Job? = null
+
     init {
         viewModelScope.launch {
             medRepository.seedIfNeeded()
@@ -51,11 +55,13 @@ class HomeViewModel @Inject constructor(
     }
 
     fun fetchHomeData() {
-        settingsRepository.settings.onEach { settings ->
+        fetchSettingsJob?.cancel()
+        fetchSettingsJob = settingsRepository.settings.onEach { settings ->
             _uiState.value = _uiState.value.copy(userName = settings.userName)
         }.launchIn(viewModelScope)
 
-        medRepository.fetchUserMeds().onEach { result ->
+        fetchMedsJob?.cancel()
+        fetchMedsJob = medRepository.fetchUserMeds().onEach { result ->
             when (result) {
                 is ResultWrapper.Loading -> {
                     _uiState.value = _uiState.value.copy(isLoading = true, error = null)

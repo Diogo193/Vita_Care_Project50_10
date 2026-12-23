@@ -3,6 +3,7 @@ package pt.upca.vita_care_project5010.ui.screens.questions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +37,8 @@ class QuestionsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(QuestionsViewState())
     val uiState: StateFlow<QuestionsViewState> = _uiState.asStateFlow()
 
+    private var fetchJob: Job? = null
+
     init {
         viewModelScope.launch {
             questionRepository.seedInitialQuestionsIfNeeded()
@@ -44,7 +47,8 @@ class QuestionsViewModel @Inject constructor(
     }
 
     fun fetchQuestions() {
-        questionRepository.fetchQuestions().onEach { result ->
+        fetchJob?.cancel()
+        fetchJob = questionRepository.fetchQuestions().onEach { result ->
             when (result) {
                 is ResultWrapper.Loading -> {
                     _uiState.value = _uiState.value.copy(isLoading = true, error = null)

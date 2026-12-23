@@ -124,7 +124,7 @@ fun IdentityViewContent(
                 }
                 Text(
                     text = "Atenção: se notar qualquer divergência no seu nome ou pulseira, comunique imediatamente ao enfermeiro ou médico!",
-                    fontSize = 15.sp,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                     modifier = Modifier.padding(top = 4.dp)
@@ -137,7 +137,7 @@ fun IdentityViewContent(
 @Composable
 fun IdentityField(label: String, value: String) {
     Column {
-        Text(text = label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = label, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(text = value, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
