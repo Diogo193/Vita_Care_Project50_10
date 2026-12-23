@@ -67,6 +67,10 @@ class MedRepository @Inject constructor(
         medicationDao.getById(id)
     }
 
+    suspend fun getMedicationByBarcode(barcode: String): Medication? = withContext(Dispatchers.IO) {
+        medicationDao.getByBarcode(barcode)
+    }
+
     suspend fun getUserMedById(id: Long): UserMed? = withContext(Dispatchers.IO) {
         userMedDao.getById(id)
     }

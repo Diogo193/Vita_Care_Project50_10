@@ -107,7 +107,7 @@ fun IdentityViewContent(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "1. Nome Completo: Confirme o seu nome em voz alta.",
+                        text = "1. Nome Completo: Diga o seu nome e confirme em voz alta a sua identidade.",
                         fontSize = 16.sp,
                         color = MaterialTheme.colorScheme.onSecondaryContainer
                     )

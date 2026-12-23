@@ -7,14 +7,16 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import pt.upca.vita_care_project5010.MainActivity
+import pt.upca.vita_care_project5010.data.local.AppDatabase
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val userMedId = intent.getLongExtra("userMedId", 0L)
         val name = intent.getStringExtra("name") ?: "Medicamento"
-        val hour = intent.getIntExtra("hour", 8)
-        val minute = intent.getIntExtra("minute", 0)
         val isSnooze = intent.getBooleanExtra("isSnooze", false)
 
         Reminders.createNotificationChannel(context)
@@ -43,15 +45,21 @@ class ReminderReceiver : BroadcastReceiver() {
 
         context.getSystemService(NotificationManager::class.java)?.notify(userMedId.hashCode(), notification)
 
-        if (!isSnooze) {
-            Reminders.scheduleRaw(
-                context,
-                userMedId,
-                name,
-                hour,
-                minute,
-                Reminders.calculateNextOccurrence(hour, minute)
-            )
+        if (!isSnooze && userMedId != 0L) {
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val db = AppDatabase.getInstance(context)
+                    val med = db.userMedDao().getById(userMedId)
+                    if (med != null) {
+                        Reminders.schedule(context, med)
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                } finally {
+                    pendingResult.finish()
+                }
+            }
         }
     }
 }

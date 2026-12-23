@@ -39,7 +39,8 @@ fun MedsView(
         modifier = modifier,
         uiState = uiState,
         navController = navController,
-        onMarkTaken = { viewModel.markTaken(it) }
+        onMarkTaken = { viewModel.markTaken(it) },
+        onRemoveMed = { viewModel.removeMed(it) }
     )
     LaunchedEffect(Unit) {
         viewModel.fetchMeds()
@@ -51,7 +52,8 @@ fun MedsViewContent(
     modifier: Modifier = Modifier,
     uiState: MedsViewState = MedsViewState(),
     navController: NavController = rememberNavController(),
-    onMarkTaken: (Long) -> Unit = {}
+    onMarkTaken: (Long) -> Unit = {},
+    onRemoveMed: (Long) -> Unit = {}
 ) {
     if (uiState.isLoading) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -103,8 +105,13 @@ fun MedsViewContent(
                 itemsIndexed(uiState.meds) { _, med ->
                     MedViewRow(
                         med = med,
-                        onItemClick = { navController.navigate(Screen.MedDetail.createRoute(med.id.toString())) },
-                        onMarkTaken = onMarkTaken
+                        onItemClick = {
+                            if (med.medicationId.isNotBlank()) {
+                                navController.navigate(Screen.MedDetail.createRoute(med.medicationId))
+                            }
+                        },
+                        onMarkTaken = onMarkTaken,
+                        onRemove = onRemoveMed
                     )
                 }
             }

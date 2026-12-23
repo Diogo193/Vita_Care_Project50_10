@@ -23,7 +23,9 @@ data class SearchMedResult(
 data class AddViewState(
     val searchQuery: String = "",
     val searchResults: List<SearchMedResult> = emptyList(),
-    val scannedCode: String? = null,
+    val isScannerActive: Boolean = false,
+    val scannedBarcode: String? = null,
+    val foundMedicationId: String? = null,
     val isLoading: Boolean = false,
     val errorMessage: String? = null
 )
@@ -38,6 +40,10 @@ class AddViewModel @Inject constructor(
 
     fun updateSearchQuery(query: String) {
         _uiState.value = _uiState.value.copy(searchQuery = query)
+    }
+
+    fun toggleScanner(active: Boolean) {
+        _uiState.value = _uiState.value.copy(isScannerActive = active, errorMessage = null)
     }
 
     fun searchMedications() {
@@ -75,9 +81,29 @@ class AddViewModel @Inject constructor(
         }.launchIn(viewModelScope)
     }
 
-    fun onBarcodeScanned(code: String) {
+    fun onBarcodeScanned(barcode: String) {
+        if (_uiState.value.scannedBarcode == barcode) return
+        _uiState.value = _uiState.value.copy(scannedBarcode = barcode, isLoading = true)
+
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(scannedCode = code)
+            val med = medRepository.getMedicationByBarcode(barcode) ?: medRepository.getMedicationById(barcode)
+            if (med != null) {
+                _uiState.value = _uiState.value.copy(
+                    foundMedicationId = med.id,
+                    isScannerActive = false,
+                    isLoading = false
+                )
+            } else {
+                _uiState.value = _uiState.value.copy(
+                    isScannerActive = false,
+                    isLoading = false,
+                    errorMessage = "Sem informação sobre este medicamento na base local ($barcode). Faça a pesquisa pelo nome."
+                )
+            }
         }
+    }
+
+    fun clearNavigation() {
+        _uiState.value = _uiState.value.copy(foundMedicationId = null, scannedBarcode = null)
     }
 }

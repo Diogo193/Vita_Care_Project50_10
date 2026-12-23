@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.os.Build
+import pt.upca.vita_care_project5010.data.model.ReminderStatus
 import pt.upca.vita_care_project5010.data.model.UserMed
 import java.util.Calendar
 
@@ -36,17 +37,47 @@ object Reminders {
         }
     }
 
-    fun calculateNextOccurrence(hour: Int, minute: Int): Long {
-        val calendar = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, hour)
-            set(Calendar.MINUTE, minute)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
+    fun calculateNextOccurrence(med: UserMed): Long {
+        if (med.reminderStatus == ReminderStatus.POSTPONED && med.postponedUntilAt != null && med.postponedUntilAt > System.currentTimeMillis()) {
+            return med.postponedUntilAt
         }
-        if (calendar.timeInMillis <= System.currentTimeMillis()) {
-            calendar.add(Calendar.DAY_OF_YEAR, 1)
+
+        val now = Calendar.getInstance()
+        val currentDayOfWeek = when (now.get(Calendar.DAY_OF_WEEK)) {
+            Calendar.MONDAY -> 1
+            Calendar.TUESDAY -> 2
+            Calendar.WEDNESDAY -> 3
+            Calendar.THURSDAY -> 4
+            Calendar.FRIDAY -> 5
+            Calendar.SATURDAY -> 6
+            Calendar.SUNDAY -> 7
+            else -> 1
         }
-        return calendar.timeInMillis
+
+        val nowMillis = System.currentTimeMillis()
+        val days = if (med.daysOfWeek.isEmpty()) listOf(1, 2, 3, 4, 5, 6, 7) else med.daysOfWeek
+
+        for (offset in 0..7) {
+            val targetDay = ((currentDayOfWeek - 1 + offset) % 7) + 1
+            if (targetDay in days) {
+                val cal = now.clone() as Calendar
+                cal.add(Calendar.DAY_OF_YEAR, offset)
+                cal.set(Calendar.HOUR_OF_DAY, med.hour)
+                cal.set(Calendar.MINUTE, med.minute)
+                cal.set(Calendar.SECOND, 0)
+                cal.set(Calendar.MILLISECOND, 0)
+
+                if (offset == 0) {
+                    if (med.reminderStatus == ReminderStatus.TAKEN) continue
+                    if (cal.timeInMillis > nowMillis) {
+                        return cal.timeInMillis
+                    }
+                } else {
+                    return cal.timeInMillis
+                }
+            }
+        }
+        return System.currentTimeMillis() + 24 * 3600 * 1000
     }
 
     private fun getPendingIntent(
@@ -93,7 +124,7 @@ object Reminders {
     }
 
     fun schedule(context: Context, med: UserMed) {
-        val nextTime = calculateNextOccurrence(med.hour, med.minute)
+        val nextTime = calculateNextOccurrence(med)
         scheduleRaw(context, med.id, med.name, med.hour, med.minute, nextTime)
     }
 

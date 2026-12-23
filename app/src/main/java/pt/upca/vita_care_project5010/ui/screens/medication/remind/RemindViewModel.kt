@@ -1,13 +1,16 @@
 package pt.upca.vita_care_project5010.ui.screens.medication.remind
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import pt.upca.vita_care_project5010.data.repository.MedRepository
+import pt.upca.vita_care_project5010.notifications.Reminders
 import javax.inject.Inject
 
 data class RemindViewState(
@@ -21,7 +24,8 @@ data class RemindViewState(
 
 @HiltViewModel
 class RemindViewModel @Inject constructor(
-    private val medRepository: MedRepository
+    private val medRepository: MedRepository,
+    @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RemindViewState())
@@ -48,6 +52,10 @@ class RemindViewModel @Inject constructor(
         if (id == 0L) return
         viewModelScope.launch {
             medRepository.markTaken(id)
+            val updatedMed = medRepository.getUserMedById(id)
+            if (updatedMed != null) {
+                Reminders.schedule(context, updatedMed)
+            }
             _uiState.value = _uiState.value.copy(isHandled = true)
         }
     }
@@ -57,6 +65,10 @@ class RemindViewModel @Inject constructor(
         if (id == 0L) return
         viewModelScope.launch {
             medRepository.snoozeUserMed(id, minutes = 10)
+            val updatedMed = medRepository.getUserMedById(id)
+            if (updatedMed != null) {
+                Reminders.snooze(context, updatedMed, minutes = 10)
+            }
             _uiState.value = _uiState.value.copy(isHandled = true)
         }
     }

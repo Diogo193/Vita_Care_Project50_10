@@ -16,7 +16,7 @@ data class SettingsViewState(
     val fontScale: Float = 1.0f,
     val isAudioEnabled: Boolean = false,
     val isRemindersEnabled: Boolean = true,
-    val userName: String = "Maria Silva"
+    val userName: String = "Utente"
 )
 
 @HiltViewModel

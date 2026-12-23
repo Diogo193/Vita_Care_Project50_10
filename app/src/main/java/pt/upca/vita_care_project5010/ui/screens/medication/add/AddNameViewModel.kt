@@ -1,14 +1,17 @@
 package pt.upca.vita_care_project5010.ui.screens.medication.add
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import pt.upca.vita_care_project5010.data.model.UserMed
 import pt.upca.vita_care_project5010.data.repository.MedRepository
+import pt.upca.vita_care_project5010.notifications.Reminders
 import javax.inject.Inject
 
 data class AddNameViewState(
@@ -24,17 +27,22 @@ data class AddNameViewState(
 
 @HiltViewModel
 class AddNameViewModel @Inject constructor(
-    private val medRepository: MedRepository
+    private val medRepository: MedRepository,
+    @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddNameViewState())
     val uiState: StateFlow<AddNameViewState> = _uiState.asStateFlow()
 
     fun initMedication(medicationId: String, name: String) {
-        _uiState.value = _uiState.value.copy(
-            medicationId = medicationId,
-            name = name
-        )
+        viewModelScope.launch {
+            val medInfo = medRepository.getMedicationById(medicationId)
+            val medName = if (name.isNotBlank()) name else (medInfo?.name ?: "")
+            _uiState.value = _uiState.value.copy(
+                medicationId = medicationId,
+                name = medName
+            )
+        }
     }
 
     fun updateDose(dose: String) {
@@ -72,7 +80,12 @@ class AddNameViewModel @Inject constructor(
                 alarmRequestCode = (state.medicationId.hashCode() + state.hour * 60 + state.minute)
             )
 
-            medRepository.addUserMed(userMed)
+            val newId = medRepository.addUserMed(userMed)
+            val savedUserMed = userMed.copy(id = newId)
+
+            // Schedule notification/alarm for this userMed
+            Reminders.schedule(context, savedUserMed)
+
             _uiState.value = _uiState.value.copy(
                 duplicateIngredientFound = duplicate,
                 isSaved = true

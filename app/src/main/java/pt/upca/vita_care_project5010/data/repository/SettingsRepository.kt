@@ -16,7 +16,7 @@ data class UserSettings(
     val isAudioEnabled: Boolean = false,
     val isRemindersEnabled: Boolean = true,
     val isOnboarded: Boolean = false,
-    val userName: String = "Maria Silva",
+    val userName: String = "Utente",
     val medicationDbVersion: Int = 0
 )
 
@@ -32,7 +32,7 @@ class SettingsRepository @Inject constructor(
             isAudioEnabled = prefs.getBoolean("isAudioEnabled", false),
             isRemindersEnabled = prefs.getBoolean("isRemindersEnabled", true),
             isOnboarded = prefs.getBoolean("isOnboarded", false),
-            userName = prefs.getString("userName", "Maria Silva") ?: "Maria Silva",
+            userName = prefs.getString("userName", "Utente") ?: "Utente",
             medicationDbVersion = prefs.getInt("medication_db_version", 0)
         )
     )
