@@ -1,0 +1,117 @@
+package pt.upca.vita_care_project5010.data.repository
+
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import pt.upca.vita_care_project5010.data.model.Medication
+import pt.upca.vita_care_project5010.data.model.MedicationDao
+import pt.upca.vita_care_project5010.data.model.ReminderStatus
+import pt.upca.vita_care_project5010.data.model.UserMed
+import pt.upca.vita_care_project5010.data.model.UserMedDao
+import javax.inject.Inject
+
+class MedRepository @Inject constructor(
+    private val medicationDao: MedicationDao,
+    private val userMedDao: UserMedDao,
+    @ApplicationContext private val context: Context
+) {
+    fun fetchUserMeds(): Flow<ResultWrapper<List<UserMed>>> = flow {
+        try {
+            emit(ResultWrapper.Loading())
+            userMedDao.getAll().collect { emit(ResultWrapper.Success(it)) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emit(ResultWrapper.Error(e.localizedMessage ?: "Erro ao carregar medicamentos do utente"))
+        }
+    }.flowOn(Dispatchers.IO)
+
+    fun searchMedications(query: String): Flow<ResultWrapper<List<Medication>>> = flow {
+        try {
+            emit(ResultWrapper.Loading())
+            medicationDao.searchByName(query).collect { emit(ResultWrapper.Success(it)) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emit(ResultWrapper.Error(e.localizedMessage ?: "Erro ao pesquisar medicamentos"))
+        }
+    }.flowOn(Dispatchers.IO)
+
+    suspend fun getMedicationById(id: String): Medication? = withContext(Dispatchers.IO) {
+        medicationDao.getById(id)
+    }
+
+    suspend fun getUserMedById(id: Long): UserMed? = withContext(Dispatchers.IO) {
+        userMedDao.getById(id)
+    }
+
+    suspend fun addUserMed(userMed: UserMed): Long = withContext(Dispatchers.IO) {
+        userMedDao.insert(userMed)
+    }
+
+    suspend fun markTaken(id: Long) = withContext(Dispatchers.IO) {
+        val current = userMedDao.getById(id) ?: return@withContext
+        val updated = current.copy(
+            reminderStatus = ReminderStatus.TAKEN,
+            lastTakenAt = System.currentTimeMillis()
+        )
+        userMedDao.update(updated)
+    }
+
+    suspend fun snoozeUserMed(id: Long, minutes: Int = 10) = withContext(Dispatchers.IO) {
+        val current = userMedDao.getById(id) ?: return@withContext
+        val postponedUntil = System.currentTimeMillis() + (minutes * 60 * 1000)
+        val updated = current.copy(
+            reminderStatus = ReminderStatus.POSTPONED,
+            postponedUntilAt = postponedUntil
+        )
+        userMedDao.update(updated)
+    }
+
+    suspend fun removeUserMed(id: Long) = withContext(Dispatchers.IO) {
+        userMedDao.deleteById(id)
+    }
+
+    suspend fun findDuplicateIngredient(medication: Medication): String? = withContext(Dispatchers.IO) {
+        val userMeds = userMedDao.getByMedicationId(medication.id)
+        if (userMeds.isNotEmpty()) return@withContext null
+
+        var duplicate: String? = null
+        val currentList = userMedDao.getAll().first()
+        for (userMed in currentList) {
+            if (userMed.medicationId != medication.id) {
+                val common = userMed.ingredients.intersect(medication.ingredients.toSet())
+                if (common.isNotEmpty()) {
+                    duplicate = common.first()
+                    break
+                }
+            }
+        }
+        duplicate
+    }
+
+    suspend fun seedIfNeeded() = withContext(Dispatchers.IO) {
+        if (medicationDao.getCount() == 0) {
+            try {
+                val jsonString = context.assets.open("medications.json").bufferedReader().use { it.readText() }
+                val jsonArray = JSONArray(jsonString)
+                val medications = mutableListOf<Medication>()
+                for (i in 0 until jsonArray.length()) {
+                    val jsonObject = jsonArray.getJSONObject(i)
+                    medications.add(Medication.fromJson(jsonObject))
+                }
+                medicationDao.insertAll(medications)
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
+}
