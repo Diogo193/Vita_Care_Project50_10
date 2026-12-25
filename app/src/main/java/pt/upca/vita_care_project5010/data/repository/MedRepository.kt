@@ -75,6 +75,11 @@ class MedRepository @Inject constructor(
         userMedDao.getById(id)
     }
 
+    suspend fun getUserMedsByMedication(medicationId: String): List<UserMed> =
+        withContext(Dispatchers.IO) {
+            userMedDao.getByMedicationId(medicationId)
+        }
+
     suspend fun addUserMed(userMed: UserMed): Long = withContext(Dispatchers.IO) {
         userMedDao.insert(userMed)
     }

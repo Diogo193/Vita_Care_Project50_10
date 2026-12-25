@@ -15,6 +15,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,6 +28,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,10 +64,12 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
+import java.util.concurrent.Executors
 import pt.upca.vita_care_project5010.R
+import pt.upca.vita_care_project5010.ui.components.AppCard
+import pt.upca.vita_care_project5010.ui.components.StepHeader
 import pt.upca.vita_care_project5010.ui.navigation.Screen
 import pt.upca.vita_care_project5010.ui.theme.Vita_Care_Project5010Theme
-import java.util.concurrent.Executors
 
 @Composable
 fun AddView(
@@ -140,127 +146,90 @@ fun AddViewContent(
         return
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+    val colors = MaterialTheme.colorScheme
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
-            text = "Adicionar Medicamento",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        if (!uiState.isScannerActive) {
-            Button(
-                onClick = { onToggleScanner(true) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_camera),
-                    contentDescription = null,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Ler Código QR / Código de Barras", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            }
-
-            if (cameraPermissionDenied) {
+        item { StepHeader(step = 1, question = "Qual é o remédio?") }
+        item {
+            AppCard(color = colors.secondaryContainer) {
+                Text("Como encontrar o nome", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "Permissão de câmara não concedida. Pode pesquisar o medicamento pelo nome.",
-                    color = MaterialTheme.colorScheme.error,
-                    fontSize = 16.sp
+                    "Olhe para a caixa: o nome está escrito em letras grandes. " +
+                        "Escreva as primeiras letras, carregue em Pesquisar e toque no remédio certo."
                 )
             }
-        } else {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+        }
+        item {
+            OutlinedTextField(
+                value = uiState.searchQuery,
+                onValueChange = onQueryChange,
+                label = { Text("Nome do remédio") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+        item {
+            Button(onClick = onSearch, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                Text("Pesquisar", style = MaterialTheme.typography.titleMedium)
+            }
+        }
+        uiState.errorMessage?.let { message ->
+            item { Text(message, color = colors.error) }
+        }
+        itemsIndexed(uiState.searchResults) { _, result ->
+            AppCard(
+                color = colors.primaryContainer,
+                onClick = { navController.navigate(Screen.AddName.createRoute(result.id)) }
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                Text(result.name, style = MaterialTheme.typography.titleMedium)
+                Text(result.ingredients.joinToString(", "))
+                Text(result.purpose)
+            }
+        }
+        item {
+            if (uiState.isScannerActive) {
+                AppCard(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Aponte a câmara para o código do medicamento",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        "Aponte a câmara para o código da caixa",
+                        style = MaterialTheme.typography.titleMedium
                     )
-
                     BarcodeScannerPreview(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(220.dp),
+                        modifier = Modifier.fillMaxWidth().height(220.dp).padding(vertical = 8.dp),
                         onBarcodeDetected = onBarcodeDetected
                     )
-
-                    Text(
-                        text = "O leitor por câmara ML Kit funciona localmente e sem Internet.",
-                        fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-
                     OutlinedButton(
                         onClick = { onToggleScanner(false) },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text("Cancelar Leitura", fontSize = 16.sp)
+                        Text("Cancelar leitura")
                     }
                 }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            OutlinedTextField(
-                value = uiState.searchQuery,
-                onValueChange = onQueryChange,
-                label = { Text("Pesquisar por nome do medicamento", fontSize = 16.sp) },
-                modifier = Modifier.weight(1f)
-            )
-            Button(
-                onClick = onSearch,
-                modifier = Modifier.heightIn(min = 56.dp)
-            ) {
-                Text("Pesquisar", fontSize = 16.sp)
-            }
-        }
-
-        if (uiState.errorMessage != null) {
-            Text(
-                text = uiState.errorMessage,
-                color = MaterialTheme.colorScheme.error,
-                fontSize = 16.sp
-            )
-        }
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            itemsIndexed(uiState.searchResults) { _, result ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            navController.navigate(Screen.AddName.createRoute(result.id))
-                        },
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+            } else {
+                OutlinedButton(
+                    onClick = { onToggleScanner(true) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(text = result.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text(text = result.purpose, fontSize = 16.sp)
-                    }
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_camera),
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Ler o código da caixa", style = MaterialTheme.typography.titleMedium)
                 }
+            }
+        }
+        if (cameraPermissionDenied) {
+            item {
+                Text(
+                    "Sem permissão para usar a câmara. Pode pesquisar o remédio pelo nome.",
+                    color = colors.error
+                )
             }
         }
     }

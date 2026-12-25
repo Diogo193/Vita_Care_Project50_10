@@ -16,6 +16,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,33 +36,11 @@ import pt.upca.vita_care_project5010.R
 import pt.upca.vita_care_project5010.ui.navigation.Screen
 
 @Composable
-fun AlertView(
-    medName: String,
-    duplicateIngredient: String,
-    modifier: Modifier = Modifier,
-    navController: NavController = rememberNavController(),
-    viewModel: AlertViewModel = hiltViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(medName, duplicateIngredient) {
-        viewModel.setAlertDetails(medName, duplicateIngredient)
-    }
-    AlertViewContent(
-        modifier = modifier,
-        uiState = uiState,
-        onUnderstandClick = {
-            navController.navigate(Screen.Meds.route) {
-                popUpTo(Screen.Meds.route) { inclusive = true }
-            }
-        }
-    )
-}
-
-@Composable
 fun AlertViewContent(
     modifier: Modifier = Modifier,
     uiState: AlertViewState = AlertViewState(medName = "Ben-u-ron", duplicateIngredient = "Paracetamol"),
-    onUnderstandClick: () -> Unit = {}
+    onUnderstandClick: () -> Unit = {},
+    onCancelClick: () -> Unit = {}
 ) {
     Column(
         modifier = modifier
@@ -113,7 +92,15 @@ fun AlertViewContent(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
         ) {
-            Text("Compreendi", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            Text("Percebi, guardar", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(
+            onClick = onCancelClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+        ) {
+            Text("Não guardar", fontSize = 18.sp)
         }
     }
 }
