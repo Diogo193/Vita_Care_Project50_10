@@ -1,130 +1,117 @@
 package pt.upca.vita_care_project5010.ui.screens.medication
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import pt.upca.vita_care_project5010.R
 import pt.upca.vita_care_project5010.formatTime
+import pt.upca.vita_care_project5010.ui.components.AppCard
 
+/** Cartão de um remédio. Cada elemento de [schedules] é uma hora de toma. */
 @Composable
 fun MedViewRow(
-    med: UserMedItem,
+    schedules: List<UserMedItem>,
     onItemClick: (UserMedItem) -> Unit = {},
     onMarkTaken: (Long) -> Unit = {},
     onRemove: (Long) -> Unit = {}
 ) {
-    val daysLabel = formatDaysOfWeek(med.daysOfWeek)
+    val med = schedules.first()
+    val colors = MaterialTheme.colorScheme
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onItemClick(med) },
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    AppCard(onClick = { onItemClick(med) }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier.size(56.dp)
+                    .background(colors.primaryContainer, RoundedCornerShape(16.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_med),
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            Spacer(Modifier.width(14.dp))
+            Column {
+                Text(med.name, style = MaterialTheme.typography.titleMedium)
+                if (med.ingredients.isNotEmpty()) {
+                    Text(med.ingredients.joinToString(", "), color = colors.onSurfaceVariant)
+                }
+            }
+        }
+        schedules.forEach { schedule ->
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = colors.surfaceVariant)
+            ScheduleRow(schedule, onMarkTaken, onRemove)
+        }
+    }
+}
+
+@Composable
+private fun ScheduleRow(
+    schedule: UserMedItem,
+    onMarkTaken: (Long) -> Unit,
+    onRemove: (Long) -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val status = when (schedule.reminderStatus) {
+        "TAKEN" -> "Tomado"
+        "POSTPONED" -> "Adiado"
+        else -> "Por tomar"
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = med.name,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Horário: ${formatTime(med.hour, med.minute)} - Dose: ${med.quantityPerDose}",
-                        fontSize = 16.sp
-                    )
-                    Text(
-                        text = "Dias: $daysLabel",
-                        fontSize = 16.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                IconButton(
-                    onClick = { onRemove(med.id) },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_delete),
-                        contentDescription = "Remover medicamento",
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                "Às ${formatTime(schedule.hour, schedule.minute)}",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(schedule.quantityPerDose)
+            if (schedule.daysOfWeek.isNotEmpty() && schedule.daysOfWeek.size < 7) {
+                Text(formatDaysOfWeek(schedule.daysOfWeek), color = colors.onSurfaceVariant)
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+            Text(
+                status,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (schedule.reminderStatus == "POSTPONED") colors.tertiary else colors.primary
+            )
+        }
+        if (schedule.reminderStatus != "TAKEN") {
+            Button(
+                onClick = { onMarkTaken(schedule.id) },
+                modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                when (med.reminderStatus) {
-                    "TAKEN" -> {
-                        Text(
-                            text = "Toma Concluída",
-                            fontSize = 16.sp,
-                            color = Color(0xFF2E7D32),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    "POSTPONED" -> {
-                        Text(
-                            text = "Adiado (10 min)",
-                            fontSize = 16.sp,
-                            color = Color(0xFFE65100),
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    else -> {
-                        Text(
-                            text = "Agendado",
-                            fontSize = 16.sp,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-
-                if (med.reminderStatus != "TAKEN") {
-                    Button(
-                        onClick = { onMarkTaken(med.id) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                    ) {
-                        Text("Já tomei", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+                Text("Já tomei")
             }
+        }
+        IconButton(onClick = { onRemove(schedule.id) }) {
+            Icon(
+                painterResource(R.drawable.ic_delete),
+                contentDescription = "Tirar esta toma",
+                tint = colors.error
+            )
         }
     }
 }

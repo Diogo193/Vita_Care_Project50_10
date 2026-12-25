@@ -1,5 +1,8 @@
 package pt.upca.vita_care_project5010.ui.components
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -42,6 +45,10 @@ fun MyBottomBar(navController: NavController) {
             NavigationBarItem(
                 selected = selected,
                 onClick = {
+                    // Para o Início basta voltar atrás na pilha
+                    if (item.route == Screen.Home.route &&
+                        navController.popBackStack(Screen.Home.route, false)
+                    ) return@NavigationBarItem
                     if (currentRoute != item.route) {
                         navController.navigate(item.route) {
                             popUpTo(Screen.Home.route) { saveState = true }
@@ -50,6 +57,7 @@ fun MyBottomBar(navController: NavController) {
                         }
                     }
                 },
+                colors = itemColors(isHelp = item.route == Screen.Contacts.route),
                 icon = {
                     Icon(
                         painter = painterResource(id = item.iconRes),
@@ -61,4 +69,18 @@ fun MyBottomBar(navController: NavController) {
             )
         }
     }
+}
+
+@Composable
+private fun itemColors(isHelp: Boolean): NavigationBarItemColors {
+    val scheme = MaterialTheme.colorScheme
+    val accent = if (isHelp) scheme.error else scheme.primary
+    val idle = if (isHelp) scheme.error else scheme.onSurfaceVariant
+    return NavigationBarItemDefaults.colors(
+        selectedIconColor = if (isHelp) scheme.onErrorContainer else scheme.onPrimaryContainer,
+        selectedTextColor = accent,
+        indicatorColor = if (isHelp) scheme.errorContainer else scheme.primaryContainer,
+        unselectedIconColor = idle,
+        unselectedTextColor = idle
+    )
 }

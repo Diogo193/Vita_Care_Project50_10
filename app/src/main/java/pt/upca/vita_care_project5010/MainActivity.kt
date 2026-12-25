@@ -7,7 +7,9 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -51,6 +53,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Ícones claros na barra de estado, por cima do azul
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         Reminders.createNotificationChannel(this)
         val prefs = getSharedPreferences("vitacare_settings", MODE_PRIVATE)
         val isOnboarded = prefs.getBoolean("isOnboarded", false)
@@ -94,22 +100,18 @@ class MainActivity : ComponentActivity() {
             }
 
             var title by remember { mutableStateOf("Vita Care") }
-            val isBaseScreen = when (currentRoute) {
-                Screen.Home.route, Screen.Meds.route, Screen.Questions.route,
-                Screen.Unit.route, Screen.Contacts.route -> true
-                else -> false
-            }
+            val isHome = currentRoute == Screen.Home.route
 
             title = when (currentRoute) {
                 Screen.Welcome.route -> "Bem-vindo"
-                Screen.Home.route -> "Vita Care - Início"
-                Screen.Identity.route -> "Identificação do Utente"
-                Screen.Questions.route -> "Perguntas para o Profissional"
-                Screen.Unit.route -> "A Minha Unidade"
-                Screen.Contacts.route -> "Contactos e Ajuda"
+                Screen.Home.route -> "Vita Care"
+                Screen.Identity.route -> "Identificação segura"
+                Screen.Questions.route -> "Perguntas para a consulta"
+                Screen.Unit.route -> "A minha unidade"
+                Screen.Contacts.route -> "Preciso de ajuda"
                 Screen.Communication.route -> "Comunicação com Profissionais"
-                Screen.Meds.route -> "A Minha Medicação"
-                Screen.Add.route -> "Adicionar Medicamento"
+                Screen.Meds.route -> "Os meus remédios"
+                Screen.Add.route -> "Adicionar remédio"
                 Screen.AddName.route -> "Configurar Dose e Horário"
                 Screen.Alert.route -> "Aviso de Princípio Ativo"
                 Screen.MedDetail.route -> "Detalhes do Medicamento"
@@ -130,7 +132,8 @@ class MainActivity : ComponentActivity() {
                             if (currentRoute != Screen.Welcome.route) {
                                 MyTopBar(
                                     title = title,
-                                    canNavigateBack = !isBaseScreen,
+                                    canNavigateBack = !isHome,
+                                    showSettings = isHome,
                                     onBackClick = {
                                         speaker.stop()
                                         navController.popBackStack()
