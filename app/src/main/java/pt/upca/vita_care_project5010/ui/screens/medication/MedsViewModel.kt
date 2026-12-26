@@ -89,8 +89,32 @@ class MedsViewModel @Inject constructor(
             medRepository.markTaken(id)
             val updated = medRepository.getUserMedById(id)
             if (updated != null) {
+                Reminders.cancel(context, updated)
                 Reminders.schedule(context, updated)
             }
+        }
+    }
+
+    fun updateUserMed(
+        id: Long,
+        quantityPerDose: String,
+        hour: Int,
+        minute: Int,
+        daysOfWeek: List<Int>
+    ) {
+        viewModelScope.launch {
+            val current = medRepository.getUserMedById(id) ?: return@launch
+            Reminders.cancel(context, current)
+            val updated = current.copy(
+                quantityPerDose = quantityPerDose.trim().ifBlank { current.quantityPerDose },
+                hour = hour,
+                minute = minute,
+                daysOfWeek = if (daysOfWeek.isEmpty()) current.daysOfWeek else daysOfWeek.sorted(),
+                reminderStatus = pt.upca.vita_care_project5010.data.model.ReminderStatus.SCHEDULED,
+                postponedUntilAt = null
+            )
+            medRepository.updateUserMed(updated)
+            Reminders.schedule(context, updated)
         }
     }
 

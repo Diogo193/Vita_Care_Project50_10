@@ -54,6 +54,7 @@ class RemindViewModel @Inject constructor(
             medRepository.markTaken(id)
             val updatedMed = medRepository.getUserMedById(id)
             if (updatedMed != null) {
+                Reminders.cancel(context, updatedMed)
                 Reminders.schedule(context, updatedMed)
             }
             _uiState.value = _uiState.value.copy(isHandled = true)

@@ -162,7 +162,7 @@ private fun ScheduleStep(
             onClick = { onFrequencyChange(option) }
         ) {
             Text(
-                if (selected) "✓ ${option.title}" else option.title,
+                if (selected) "${option.title} (selecionado)" else option.title,
                 style = MaterialTheme.typography.titleMedium
             )
             Text(option.subtitle)
