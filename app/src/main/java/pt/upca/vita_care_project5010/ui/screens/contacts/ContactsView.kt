@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -71,7 +70,7 @@ fun ContactsViewContent(
         // Emergência 112 (RF07)
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEBEE)),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
             shape = RoundedCornerShape(16.dp)
         ) {
             Column(
@@ -82,19 +81,22 @@ fun ContactsViewContent(
                     text = "Emergência (112)",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFC62828)
+                    color = MaterialTheme.colorScheme.error
                 )
                 Text(
                     text = "Ligue 112 imediatamente em caso de emergência médica grave (paragem cardiorrespiratória, dor forte no peito, perda de consciência ou falta de ar grave).",
                     fontSize = 16.sp,
-                    color = Color(0xFF333333)
+                    color = MaterialTheme.colorScheme.onErrorContainer
                 )
                 Button(
                     onClick = {
                         val intent = Intent(Intent.ACTION_DIAL, "tel:${uiState.emergency112}".toUri())
                         context.startActivity(intent)
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828)),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError
+                    ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)

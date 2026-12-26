@@ -84,6 +84,10 @@ class MedRepository @Inject constructor(
         userMedDao.insert(userMed)
     }
 
+    suspend fun updateUserMed(userMed: UserMed) = withContext(Dispatchers.IO) {
+        userMedDao.update(userMed)
+    }
+
     suspend fun markTaken(id: Long) = withContext(Dispatchers.IO) {
         val current = userMedDao.getById(id) ?: return@withContext
         val updated = current.copy(

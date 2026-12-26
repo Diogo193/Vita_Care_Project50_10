@@ -16,6 +16,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +33,7 @@ fun MedViewRow(
     schedules: List<UserMedItem>,
     onItemClick: (UserMedItem) -> Unit = {},
     onMarkTaken: (Long) -> Unit = {},
+    onEdit: (UserMedItem) -> Unit = {},
     onRemove: (Long) -> Unit = {}
 ) {
     val med = schedules.first()
@@ -61,7 +63,7 @@ fun MedViewRow(
         }
         schedules.forEach { schedule ->
             HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = colors.surfaceVariant)
-            ScheduleRow(schedule, onMarkTaken, onRemove)
+            ScheduleRow(schedule, onMarkTaken, onEdit, onRemove)
         }
     }
 }
@@ -70,6 +72,7 @@ fun MedViewRow(
 private fun ScheduleRow(
     schedule: UserMedItem,
     onMarkTaken: (Long) -> Unit,
+    onEdit: (UserMedItem) -> Unit,
     onRemove: (Long) -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -79,39 +82,52 @@ private fun ScheduleRow(
         else -> "Por tomar"
     }
 
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                "Às ${formatTime(schedule.hour, schedule.minute)}",
-                style = MaterialTheme.typography.titleMedium
-            )
-            Text(schedule.quantityPerDose)
-            if (schedule.daysOfWeek.isNotEmpty() && schedule.daysOfWeek.size < 7) {
-                Text(formatDaysOfWeek(schedule.daysOfWeek), color = colors.onSurfaceVariant)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    "Às ${formatTime(schedule.hour, schedule.minute)}",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(schedule.quantityPerDose)
+                if (schedule.daysOfWeek.isNotEmpty() && schedule.daysOfWeek.size < 7) {
+                    Text(formatDaysOfWeek(schedule.daysOfWeek), color = colors.onSurfaceVariant)
+                }
+                Text(
+                    status,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (schedule.reminderStatus == "POSTPONED") colors.tertiary else colors.primary
+                )
             }
-            Text(
-                status,
-                style = MaterialTheme.typography.labelLarge,
-                color = if (schedule.reminderStatus == "POSTPONED") colors.tertiary else colors.primary
-            )
+            if (schedule.reminderStatus != "TAKEN") {
+                Button(
+                    onClick = { onMarkTaken(schedule.id) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text("Já tomei")
+                }
+            }
         }
-        if (schedule.reminderStatus != "TAKEN") {
-            Button(
-                onClick = { onMarkTaken(schedule.id) },
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = { onEdit(schedule) },
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+            ) {
+                Text("Editar")
+            }
+            OutlinedButton(
+                onClick = { onRemove(schedule.id) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Já tomei")
+                Icon(
+                    painterResource(R.drawable.ic_delete),
+                    contentDescription = "Tirar esta toma",
+                    tint = colors.error
+                )
             }
-        }
-        IconButton(onClick = { onRemove(schedule.id) }) {
-            Icon(
-                painterResource(R.drawable.ic_delete),
-                contentDescription = "Tirar esta toma",
-                tint = colors.error
-            )
         }
     }
 }

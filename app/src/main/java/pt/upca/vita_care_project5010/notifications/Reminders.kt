@@ -123,12 +123,19 @@ object Reminders {
         }
     }
 
+    fun areRemindersEnabled(context: Context): Boolean {
+        val prefs = context.getSharedPreferences("vitacare_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("isRemindersEnabled", true)
+    }
+
     fun schedule(context: Context, med: UserMed) {
+        if (!areRemindersEnabled(context)) return
         val nextTime = calculateNextOccurrence(med)
         scheduleRaw(context, med.id, med.name, med.hour, med.minute, nextTime)
     }
 
     fun snooze(context: Context, med: UserMed, minutes: Int = 10) {
+        if (!areRemindersEnabled(context)) return
         val snoozeTime = System.currentTimeMillis() + (minutes * 60 * 1000)
         scheduleRaw(context, med.id, med.name, med.hour, med.minute, snoozeTime, isSnooze = true)
     }
