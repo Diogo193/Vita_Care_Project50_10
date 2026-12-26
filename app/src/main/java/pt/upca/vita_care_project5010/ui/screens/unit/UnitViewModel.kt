@@ -8,10 +8,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
 data class UnitViewState(
-    val unitName: String = "ULSBE - Unidade Local de Saúde do Baixo Alentejo",
-    val phone: String = "284 310 200",
-    val address: String = "Rua Dr. António Fernando Covas Lima, 7801-849 Beja",
-    val services: List<String> = listOf("Consultas Externas", "Urgência Geral", "Gabinete do Cidadão", "Farmácia Hospitalar"),
+    val unitName: String = "ULSBE - Unidade Local de Saúde de Barcelos/Esposende [a confirmar com a ULSBE]",
+    val phone: String = "253 809 200",
+    val address: String = "Largo Campo da República, 4750-275 Barcelos [a confirmar com a ULSBE]",
+    val schedule: String = "Atendimento Geral: Dias úteis das 08:00 às 20:00 | Urgência 24 horas [a confirmar com a ULSBE]",
+    val services: List<String> = listOf(
+        "Consultas Externas e Medicina Geral",
+        "Urgência Geral e Pediátrica (24h)",
+        "Gabinete do Cidadão",
+        "Farmácia Hospitalar e Ambulatório",
+        "Análises Clínicas e Exames de Imagem"
+    ),
     val isLoading: Boolean = false
 )
 

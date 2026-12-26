@@ -9,19 +9,34 @@ class Speaker(ctx: Context) {
     private var tts: TextToSpeech? = null
 
     init {
-        tts = TextToSpeech(ctx) { s ->
-            if (s == TextToSpeech.SUCCESS) {
-                tts?.language = Locale.forLanguageTag("pt-PT")
+        tts = TextToSpeech(ctx.applicationContext) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val ptLocale = Locale("pt", "PT")
+                val result = tts?.setLanguage(ptLocale)
+                if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts?.language = Locale.getDefault()
+                }
                 ready = true
             }
         }
     }
 
-    fun speak(t: String, slow: Boolean = false) {
-        if (!ready) return
-        tts?.setSpeechRate(if (slow) 0.6f else 0.9f)
-        tts?.speak(t, TextToSpeech.QUEUE_FLUSH, null, "vc")
+    fun speak(text: String, slow: Boolean = false) {
+        if (!ready || text.isBlank()) return
+        tts?.stop()
+        tts?.setSpeechRate(if (slow) 0.65f else 0.85f)
+        tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "vc_${System.currentTimeMillis()}")
     }
 
-    fun shutdown() { tts?.stop(); tts?.shutdown() }
+    fun stop() {
+        if (ready) {
+            tts?.stop()
+        }
+    }
+
+    fun shutdown() {
+        tts?.stop()
+        tts?.shutdown()
+        ready = false
+    }
 }

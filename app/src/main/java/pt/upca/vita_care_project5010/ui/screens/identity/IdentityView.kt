@@ -47,39 +47,87 @@ fun IdentityViewContent(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text(
-            text = "Identificação do Utente",
+            text = "Identificação Inequívoca do Utente",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold
         )
 
+        // Cartão de Dados de Identificação
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                IdentityField(label = "Nome Completo", value = uiState.userName)
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Text(
+                    text = "Os Seus Dados Clínicos",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                IdentityField(label = "Nome Completo do Utente", value = uiState.userName)
                 IdentityField(label = "Data de Nascimento", value = uiState.birthDate)
-                IdentityField(label = "Pulseira / Registo", value = uiState.braceletId)
+                IdentityField(label = "Pulseira / Registo de Saúde", value = uiState.braceletId)
+                IdentityField(label = "Número de Utente do SNS", value = uiState.snsNumber)
             }
         }
 
+        // Cartão Explicativo de Segurança na Identificação (RF02)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
         ) {
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
                 Text(
-                    text = "ℹ️ Confirmação de Identidade",
-                    fontSize = 18.sp,
+                    text = "Confirmação Correta da Identidade",
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 Text(
-                    text = "Antes de qualquer procedimento ou toma de medicação, confirme sempre o seu nome completo e data de nascimento com os profissionais de saúde.",
+                    text = "Para sua total segurança, antes de qualquer administração de medicação, exame ou tratamento, os profissionais de saúde devem confirmar a sua identidade.",
                     fontSize = 16.sp,
                     color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    text = "Verifique sempre os 3 elementos obrigatórios:",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Column(
+                    modifier = Modifier.padding(start = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "1. Nome Completo: Diga o seu nome e confirme em voz alta a sua identidade.",
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = "2. Data de Nascimento: Indique o dia, mês e ano de nascimento.",
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = "3. Pulseira de Identificação: Confirme que a pulseira no seu pulso contém os seus dados e a cor correspondente.",
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+                Text(
+                    text = "Atenção: se notar qualquer divergência no seu nome ou pulseira, comunique imediatamente ao enfermeiro ou médico!",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
         }
@@ -89,8 +137,8 @@ fun IdentityViewContent(
 @Composable
 fun IdentityField(label: String, value: String) {
     Column {
-        Text(text = label, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text = value, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(text = label, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text = value, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }
 

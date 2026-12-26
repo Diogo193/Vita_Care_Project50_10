@@ -16,23 +16,41 @@ import pt.upca.vita_care_project5010.data.model.MedicationDao
 import pt.upca.vita_care_project5010.data.model.ReminderStatus
 import pt.upca.vita_care_project5010.data.model.UserMed
 import pt.upca.vita_care_project5010.data.model.UserMedDao
+import java.util.Calendar
 import javax.inject.Inject
 
 class MedRepository @Inject constructor(
     private val medicationDao: MedicationDao,
     private val userMedDao: UserMedDao,
+    private val settingsRepository: SettingsRepository,
     @ApplicationContext private val context: Context
 ) {
     fun fetchUserMeds(): Flow<ResultWrapper<List<UserMed>>> = flow {
         try {
             emit(ResultWrapper.Loading())
-            userMedDao.getAll().collect { emit(ResultWrapper.Success(it)) }
+            userMedDao.getAll().collect { meds ->
+                checkAndResetTakenStatus(meds)
+                emit(ResultWrapper.Success(meds))
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             emit(ResultWrapper.Error(e.localizedMessage ?: "Erro ao carregar medicamentos do utente"))
         }
     }.flowOn(Dispatchers.IO)
+
+    private suspend fun checkAndResetTakenStatus(meds: List<UserMed>) {
+        val todayCal = Calendar.getInstance()
+        for (med in meds) {
+            if (med.reminderStatus == ReminderStatus.TAKEN && med.lastTakenAt != null) {
+                val takenCal = Calendar.getInstance().apply { timeInMillis = med.lastTakenAt }
+                if (todayCal.get(Calendar.DAY_OF_YEAR) != takenCal.get(Calendar.DAY_OF_YEAR) ||
+                    todayCal.get(Calendar.YEAR) != takenCal.get(Calendar.YEAR)) {
+                    userMedDao.update(med.copy(reminderStatus = ReminderStatus.SCHEDULED))
+                }
+            }
+        }
+    }
 
     fun searchMedications(query: String): Flow<ResultWrapper<List<Medication>>> = flow {
         try {
@@ -49,9 +67,18 @@ class MedRepository @Inject constructor(
         medicationDao.getById(id)
     }
 
+    suspend fun getMedicationByBarcode(barcode: String): Medication? = withContext(Dispatchers.IO) {
+        medicationDao.getByBarcode(barcode)
+    }
+
     suspend fun getUserMedById(id: Long): UserMed? = withContext(Dispatchers.IO) {
         userMedDao.getById(id)
     }
+
+    suspend fun getUserMedsByMedication(medicationId: String): List<UserMed> =
+        withContext(Dispatchers.IO) {
+            userMedDao.getByMedicationId(medicationId)
+        }
 
     suspend fun addUserMed(userMed: UserMed): Long = withContext(Dispatchers.IO) {
         userMedDao.insert(userMed)
@@ -99,19 +126,32 @@ class MedRepository @Inject constructor(
     }
 
     suspend fun seedIfNeeded() = withContext(Dispatchers.IO) {
-        if (medicationDao.getCount() == 0) {
+        try {
+            val jsonString = context.assets.open("medications.json").bufferedReader().use { it.readText() }
+            val savedVersion = settingsRepository.getMedicationDbVersion()
+
+            var fileVersion = 1
+            lateinit var jsonArray: JSONArray
+
             try {
-                val jsonString = context.assets.open("medications.json").bufferedReader().use { it.readText() }
-                val jsonArray = JSONArray(jsonString)
+                val jsonObject = JSONObject(jsonString)
+                fileVersion = jsonObject.optInt("version", 1)
+                jsonArray = jsonObject.getJSONArray("medications")
+            } catch (ex: Exception) {
+                jsonArray = JSONArray(jsonString)
+            }
+
+            if (medicationDao.getCount() == 0 || fileVersion > savedVersion) {
                 val medications = mutableListOf<Medication>()
                 for (i in 0 until jsonArray.length()) {
                     val jsonObject = jsonArray.getJSONObject(i)
                     medications.add(Medication.fromJson(jsonObject))
                 }
                 medicationDao.insertAll(medications)
-            } catch (e: Exception) {
-                e.printStackTrace()
+                settingsRepository.updateMedicationDbVersion(fileVersion)
             }
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }

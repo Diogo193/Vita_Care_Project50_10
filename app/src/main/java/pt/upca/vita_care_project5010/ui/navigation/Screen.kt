@@ -17,11 +17,6 @@ sealed class Screen(val route: String) {
             return "addname/${medicationId.encodeURL()}"
         }
     }
-    object Alert : Screen("alert/{medName}/{duplicateIng}") {
-        fun createRoute(medName: String, duplicateIng: String): String {
-            return "alert/${medName.encodeURL()}/${duplicateIng.encodeURL()}"
-        }
-    }
     object MedDetail : Screen("med/{id}") {
         fun createRoute(id: String): String {
             return "med/${id.encodeURL()}"

@@ -1,57 +1,49 @@
 package pt.upca.vita_care_project5010.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
+import android.content.Context
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
-
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+private val AppColors = lightColorScheme(
+    primary = Teal, onPrimary = Color.White,
+    primaryContainer = Mint, onPrimaryContainer = OnMint,
+    secondary = Navy, onSecondary = Color.White,
+    secondaryContainer = LightBlue, onSecondaryContainer = OnLightBlue,
+    tertiary = Brown, onTertiary = Color.White,
+    tertiaryContainer = Peach, onTertiaryContainer = OnPeach,
+    error = Red, onError = Color.White,
+    errorContainer = Pink, onErrorContainer = OnPink,
+    background = Background, onBackground = TextDark,
+    surface = Color.White, onSurface = TextDark,
+    surfaceVariant = BarMint, onSurfaceVariant = TextGrey,
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White,
+    surfaceContainer = BarMint, surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = Color.White
 )
 
 @Composable
 fun Vita_Care_Project5010Theme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    fontScale: Float? = null,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
+    val context = LocalContext.current
+    val resolvedFontScale = fontScale ?: context
+        .getSharedPreferences("vitacare_settings", Context.MODE_PRIVATE)
+        .getFloat("fontScale", 1.0f)
 
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+    val currentDensity = LocalDensity.current
+    val customDensity = Density(
+        density = currentDensity.density,
+        fontScale = currentDensity.fontScale * resolvedFontScale
     )
+
+    CompositionLocalProvider(LocalDensity provides customDensity) {
+        MaterialTheme(colorScheme = AppColors, typography = Typography, content = content)
+    }
 }

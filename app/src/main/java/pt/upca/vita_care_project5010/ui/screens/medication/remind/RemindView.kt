@@ -39,24 +39,24 @@ fun RemindView(
     viewModel: RemindViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    LaunchedEffect(userMedId) {
-        viewModel.loadRemindData(userMedId)
-    }
-    RemindViewContent(
-        modifier = modifier,
-        uiState = uiState,
-        onTakenClick = {
-            viewModel.markTaken()
-            navController.navigate(Screen.Home.route) {
-                popUpTo(Screen.Home.route) { inclusive = true }
-            }
-        },
-        onSnoozeClick = {
-            viewModel.snooze()
+
+    LaunchedEffect(uiState.isHandled) {
+        if (uiState.isHandled) {
             navController.navigate(Screen.Home.route) {
                 popUpTo(Screen.Home.route) { inclusive = true }
             }
         }
+    }
+
+    LaunchedEffect(userMedId) {
+        viewModel.loadRemindData(userMedId)
+    }
+
+    RemindViewContent(
+        modifier = modifier,
+        uiState = uiState,
+        onTakenClick = { viewModel.markTaken() },
+        onSnoozeClick = { viewModel.snooze() }
     )
 }
 
@@ -111,7 +111,7 @@ fun RemindViewContent(
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
             ) {
-                Text("Já tomei ✓", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Já tomei", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
 
             OutlinedButton(
@@ -120,7 +120,7 @@ fun RemindViewContent(
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
             ) {
-                Text("Mais tarde (Adiar 10 min) ⏳", fontSize = 18.sp)
+                Text("Mais tarde (Adiar 10 min)", fontSize = 18.sp)
             }
         }
     }

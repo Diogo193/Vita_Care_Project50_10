@@ -3,6 +3,7 @@ package pt.upca.vita_care_project5010.ui.screens.questions
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,7 @@ data class QuestionItem(
 
 data class QuestionsViewState(
     val questions: List<QuestionItem> = emptyList(),
+    val showOnlySelected: Boolean = false,
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -35,14 +37,18 @@ class QuestionsViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(QuestionsViewState())
     val uiState: StateFlow<QuestionsViewState> = _uiState.asStateFlow()
 
+    private var fetchJob: Job? = null
+
     init {
         viewModelScope.launch {
             questionRepository.seedInitialQuestionsIfNeeded()
         }
+        fetchQuestions()
     }
 
     fun fetchQuestions() {
-        questionRepository.fetchQuestions().onEach { result ->
+        fetchJob?.cancel()
+        fetchJob = questionRepository.fetchQuestions().onEach { result ->
             when (result) {
                 is ResultWrapper.Loading -> {
                     _uiState.value = _uiState.value.copy(isLoading = true, error = null)
@@ -79,8 +85,9 @@ class QuestionsViewModel @Inject constructor(
     }
 
     fun addQuestion(text: String) {
+        if (text.isBlank()) return
         viewModelScope.launch {
-            questionRepository.addQuestion(text)
+            questionRepository.addQuestion(text.trim())
         }
     }
 
@@ -88,5 +95,9 @@ class QuestionsViewModel @Inject constructor(
         viewModelScope.launch {
             questionRepository.removeQuestion(id)
         }
+    }
+
+    fun setShowOnlySelected(onlySelected: Boolean) {
+        _uiState.value = _uiState.value.copy(showOnlySelected = onlySelected)
     }
 }

@@ -10,7 +10,7 @@ import javax.inject.Inject
 data class ContactsViewState(
     val emergency112: String = "112",
     val sns24: String = "808 24 24 24",
-    val gabineteCidadao: String = "284 310 210",
+    val gabineteCidadao: String = "253 808 307",
     val isLoading: Boolean = false
 )
 
